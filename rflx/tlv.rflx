@@ -1,0 +1,27 @@
+package TLV is
+
+   type Tag_Type is (Msg_Data => 1, Msg_Error => 3)
+      with Size => 8;
+   type Length_Type is range 0 .. (2 ** 16) - 1
+      with Size => 16;
+
+   type Raw is message
+      Length : Length_Type
+            then Value
+            with Size => Length * 8;
+      Value : Opaque;
+      end message;
+
+   type Message_Type is message
+      Tag : Tag_Type
+            then Length
+            if Tag = Msg_Data
+            then null
+            if Tag = Msg_Error;
+      Length : Length_Type
+            then Value
+            with Size => Length * 8;
+      Value : Opaque;
+      end message;
+
+end TLV;
