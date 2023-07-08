@@ -1,0 +1,2 @@
+package Nexoid is
+end;
