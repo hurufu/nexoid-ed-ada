@@ -9,7 +9,7 @@ clean:
 	$(let f,$(strip $(wildcard $R)),$(if $f,$(RM) -r -- $f,))
 index: tags
 
-obj/demo: main.gpr spark.adc demo.adb
+obj/demo: main.gpr spark.adc demo.adb nexoid-types.ads
 	gprbuild -P $< -s
 obj/gnatprove/gnatprove.out: main.gpr spark.adc
 	gnatprove -P $< --mode=gold --level=4
