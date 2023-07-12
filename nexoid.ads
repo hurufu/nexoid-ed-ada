@@ -1,2 +1,4 @@
-package Nexoid is
+package Nexoid
+    with pure
+is
 end;

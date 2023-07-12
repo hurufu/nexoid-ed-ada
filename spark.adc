@@ -1,2 +1,3 @@
-Pragma Profile (Ravenscar);
+pragma Profile (Ravenscar);
 pragma SPARK_Mode (On);
+-- pragma Normalize_Scalars;
