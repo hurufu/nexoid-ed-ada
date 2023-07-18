@@ -355,8 +355,6 @@ is
         PIN_Pad_Not_Working
         : Boolean := False;
 
-        Transaction_Currency_Code : Currency; -- DF47
-        Transaction_Currency_Exponent : Currency_Exponent; -- 5F36
         Amount_Authorised_Binary, -- 81
         Amount_Other_Binary
         : Binary_Amount := 0;
@@ -369,12 +367,16 @@ is
         : Amount := 0;
 
         Pre_Selected_Acquirer_Number : Acquirer_Number := 0; -- C9
-        Transaction_Result : Transaction_Result_Type := None; -- D2
-        Nok_Reason : Nok_Reason_Type := None; -- C5
 
-        Kernel_Id : Kernel_Id_Type := None;
-        Technology_Selected : Technology_Type := None;
+        Transaction_Result  : Transaction_Result_Type := None; -- D2
+        Nok_Reason          : Nok_Reason_Type         := None; -- C5
+        Kernel_Id           : Kernel_Id_Type          := None;
+        Technology_Selected : Technology_Type         := None;
+
         Processing_Status : Processing_Status_Type := (others => False);
+
+        Transaction_Currency_Code : Currency; -- DF47
+        Transaction_Currency_Exponent : Currency_Exponent; -- 5F36
 
         -- UI_Parameters_for_Outcome: UI_Parameters;
     end record

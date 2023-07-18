@@ -20,7 +20,6 @@ procedure Demo is
     procedure Put_TTD (TTD : Terminal_Transaction_Data) is
     begin
         Put_Line (TTD'Image);
-        Put_Line (TTD.Processing_Status'Image);
         Put_Line (Convert (TTD.Processing_Status)'Image);
     end;
 
