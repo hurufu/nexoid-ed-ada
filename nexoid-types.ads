@@ -5,7 +5,7 @@ is
     type Byte is mod 2**8 with size => 8;
     type Bcd is new Byte
         with
-            dynamic_predicate => (Bcd and 16#0F#) < 16#0A# and (Bcd and 16#F0#) < 16#A0#;
+            dynamic_predicate => (Bcd and 16#0F#) < 16#0A# and then (Bcd and 16#F0#) < 16#A0#;
 
     type Bcd_Array is array (Positive range <>) of Bcd;
     type Byte_Array is array (Positive range <>) of Byte;
@@ -41,8 +41,8 @@ is
         Data_Entry_Error, Original_Transaction_Not_Found, No_permission,
         Test_Card_Not_Allowed, Not_Implemented, Technology_not_supported);
 
-    type Kernel_ID_Type is (None, C1, C2, C3, C4, C5, C6, C7, GiroCard, CPACE, E, M);
-    for Kernel_ID_Type use (
+    type Kernel_Id_Type is (None, C1, C2, C3, C4, C5, C6, C7, GiroCard, CPACE, E, M);
+    for Kernel_Id_Type use (
         None => 0,
         C1 => 1,
         C2 => 2,
@@ -100,7 +100,7 @@ is
         Present_Card,
         Processing,
         Card_Read_Ok_Remove_Card,
-        Please_insert_Or_Swipe_Card,
+        Please_Insert_Or_Swipe_Card,
         Please_Present_One_Card_Only,
         Approved_Please_Sign,
         Authorising_Please_Wait,
@@ -137,7 +137,7 @@ is
         Enter_PIN, -- Special ID, it has 3 wordings
         Enter,
         Amount_Authorised,
-        Left_to_Be_Paid,
+        Left_to_be_Paid,
         Transaction_Aborted,
         Payment_Approved_Cashback_Declined,
         Chip_Error_Re_Enter_PIN,
@@ -288,15 +288,48 @@ is
         Transaction_Completion_for_Contactless
         : Boolean;
     end record;
+    for Processing_Status_Type'Size use 8 * 4;
+    for Processing_Status_Type use record
+        Technology_Selection_Non_Fallback_Mode                 at 0 range 7 .. 7;
+        Building_Candidate_List_Using_PSE                      at 0 range 6 .. 6;
+        Building_Candidate_List_Using_List_od_AID              at 0 range 5 .. 5;
+        Final_App_Selection_for_EMV                            at 0 range 4 .. 4;
+        App_Profile_Selection_for_EMV                          at 0 range 3 .. 3;
+        App_Initialisation_And_ODA_Method_Determined_for_EMV   at 0 range 2 .. 2;
+        App_Initialisation_From_First_Decode_AFL_Entry_for_EMV at 0 range 1 .. 1;
+        Initial_ODA                                            at 0 range 0 .. 0;
+        Cardholder_Verification                                at 1 range 7 .. 7;
+        Processing_Restrictions                                at 1 range 6 .. 6;
+        Terminal_Risk_Management                               at 1 range 5 .. 5;
+        Terminal_Action_Analysis                               at 1 range 4 .. 4;
+        First_Generate_AC                                      at 1 range 3 .. 3;
+        Online_Request_Outcome                                 at 1 range 2 .. 2;
+        Terminal_Action_Analysis_Unable_to_Go_Online           at 1 range 1 .. 1;
+        Issuer_Authentication                                  at 1 range 0 .. 0;
+        Issuer_Script_Processing_Before_2nd_Generate_AC        at 2 range 7 .. 7;
+        Second_Generate_AC                                     at 2 range 6 .. 6;
+        Issuer_Script_Processing_After_2nd_Generate_AC         at 2 range 5 .. 5;
+        Transaction_Completion_for_EMV_Chip                    at 2 range 4 .. 4;
+        Technology_Selection_Fallback_Mode                     at 2 range 3 .. 3;
+        Card_Product_Selection_for_Non_Chip                    at 2 range 2 .. 2;
+        App_Profile_Selection_for_Non_Chip                     at 2 range 1 .. 1;
+        Full_Mag_Stripe_Or_Manual_Entry                        at 2 range 0 .. 0;
+        CVM_for_Mag_Stripe                                     at 3 range 7 .. 7;
+        Online_Request_Outcome_for_Mag_Stripe_Or_Manual_Entry  at 3 range 6 .. 6;
+        Transaction_Completion_for_Non_Chip                    at 3 range 5 .. 5;
+        Transaction_Completion_for_Contactless                 at 3 range 4 .. 4;
+    end record;
 
     type UI_Parameters is record
-        Id: Cardholder_Message;
-        Contactless_Indicator_Status: Contactless_Indicator_Status_Type;
-        Hold_Time: Hold_Time_Type;
-        Language_Preference: Language; -- NEXO: It's claimed to not to be used by nexo in ..., but it's set in 107-25.
-        Value_Qualifier: Value_Qualifier_Type;
-        Value: Amount;
-        Currency_Code: Currency;
+        Id : Cardholder_Message;
+        Contactless_Indicator_Status : Contactless_Indicator_Status_Type;
+        Hold_Time : Hold_Time_Type;
+        Language_Preference : Language;
+        -- NEXO: It's claimed to not to be used by nexo in ..., but it's set in 107-25.
+
+        Value_Qualifier : Value_Qualifier_Type;
+        Value : Amount;
+        Currency_Code : Currency;
     end record;
 
     type Terminal_Transaction_Data is record
@@ -320,35 +353,36 @@ is
         Confirmation_by_Card,
         Candidate_List_Has_One_Entry,
         PIN_Pad_Not_Working
-        : Boolean;
+        : Boolean := False;
 
-        Transaction_Currency_Code: Currency; -- DF47
-        Transaction_Currency_Exponent: Currency_Exponent; -- 5F36
+        Transaction_Currency_Code : Currency; -- DF47
+        Transaction_Currency_Exponent : Currency_Exponent; -- 5F36
         Amount_Authorised_Binary, -- 81
         Amount_Other_Binary
-        : Binary_Amount;
+        : Binary_Amount := 0;
 
         Transaction_Amount,
         Cashback_Amount,
         Supplementary_Amount,
         Amount_Authorised_Numeric,
         Amount_Other_Numeric
-        : Amount;
+        : Amount := 0;
 
-        Pre_Selected_Acquirer_Number: Acquirer_Number := 0; -- C9
-        Transaction_Result: Transaction_Result_Type; -- D2
-        Nok_Reason: Nok_Reason_Type; -- C5
+        Pre_Selected_Acquirer_Number : Acquirer_Number := 0; -- C9
+        Transaction_Result : Transaction_Result_Type := None; -- D2
+        Nok_Reason : Nok_Reason_Type := None; -- C5
 
-        Kernel_Id: Kernel_Id_Type;
-        Technology_Selected: Technology_Type;
-        Processing_Status: Processing_Status_Type;
+        Kernel_Id : Kernel_Id_Type := None;
+        Technology_Selected : Technology_Type := None;
+        Processing_Status : Processing_Status_Type := (others => False);
 
-        UI_Parameters_for_Outcome: UI_Parameters;
+        -- UI_Parameters_for_Outcome: UI_Parameters;
     end record
         with
             dynamic_predicate =>
-                Terminal_Transaction_Data.Acquirer_Pre_Selected and then
-                Terminal_Transaction_Data.Pre_Selected_Acquirer_Number /= 0 and then
+                (if Terminal_Transaction_Data.Acquirer_Pre_Selected then
+                    Terminal_Transaction_Data.Pre_Selected_Acquirer_Number /= 0 else
+                    Terminal_Transaction_Data.Pre_Selected_Acquirer_Number = 0) and then
                 (case Terminal_Transaction_Data.Transaction_Currency_Code is
                     when HUF => Terminal_Transaction_Data.Transaction_Currency_Exponent = 0,
                     -- HUF is a very special currency it has exponent 2 but it is always displayed as if exponent was 0

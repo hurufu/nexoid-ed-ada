@@ -11,7 +11,7 @@ project Main is
     end Builder;
 
     package Compiler is
-        Args := ("-flto", "-fstack-check", "-gnat2020", "-gnatVaM", "-gnatwaJ",
+        for Switches ("Ada") use ("-flto", "-fstack-check", "-gnat2022", "-gnatVaM", "-gnatwaJ",
                  "-gnata", "-gnateA", "-gnateE", "-gnateF",
                  "-gnaty4aAbBCdfhiIklnOprStux", "-gnato", "-gnatd_F",
                  "-g2", "-Og");
