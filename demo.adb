@@ -29,6 +29,7 @@ begin
     T.Pre_Selected_Acquirer_Number := 34;
     T.Processing_Status.Technology_Selection_Non_Fallback_Mode := True;
     T.Processing_Status.Initial_ODA := True;
+    T.Processing_Status.Issuer_Authentication := True;
     T.Amount_Authorised_Numeric := T.Transaction_Amount;
     T.Amount_Authorised_Binary := Binary_Amount (T.Amount_Authorised_Numeric);
 
