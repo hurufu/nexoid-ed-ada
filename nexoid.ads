@@ -1,4 +1,4 @@
 package Nexoid
-    with pure
+   with pure
 is
 end;

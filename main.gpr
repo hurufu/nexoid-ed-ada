@@ -1,20 +1,32 @@
 project Main is
 
 
-    for Languages use ("Ada");
-    for Source_Dirs use (".");
-    for Object_Dir use "obj";
-    for Main use ("demo.adb");
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use "obj";
+   for Main use ("demo.adb");
 
-    package Builder is
-        for Global_Configuration_Pragmas use "spark.adc";
-    end Builder;
+   package Builder is
+      for Global_Configuration_Pragmas use "spark.adc";
+   end Builder;
 
-    package Compiler is
-        for Switches ("Ada") use ("-flto", "-fstack-check", "-gnat2022", "-gnatVaM", "-gnatwaJ",
-                 "-gnata", "-gnateA", "-gnateE", "-gnateF",
-                 "-gnaty4aAbBCdfhiIklnOprStux", "-gnato", "-gnatd_F",
-                 "-g2", "-Og");
-    end Compiler;
+   package Compiler is
+      for Switches ("Ada") use (
+         "-flto",
+         "-fstack-check",
+         "-gnat2022",
+         "-gnatVaM",
+         "-gnatwaJ",
+         "-gnata",
+         "-gnateA",
+         "-gnateE",
+         "-gnateF",
+         "-gnaty3aAbBCdfhiIklnOprStux",
+         "-gnato",
+         "-gnatd_F",
+         "-g2",
+         "-Og"
+      );
+   end Compiler;
 
 end Main;
