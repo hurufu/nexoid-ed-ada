@@ -2,8 +2,8 @@ with Ada.Text_IO, Nexoid.Types;
 use Ada.Text_IO, Nexoid.Types;
 
 procedure Demo is
-   Tmp : Terminal_Transaction_Data := (
-     Transaction_Currency_Code => EUR,
+   T : Terminal_Transaction_Data := (
+     Transaction_Currency_Code     => EUR,
      Transaction_Currency_Exponent => 2,
      others => <>
    );
@@ -24,14 +24,16 @@ procedure Demo is
    end;
 
 begin
-   Tmp.Transaction_Amount := 100;
-   Tmp.Acquirer_Pre_Selected := True;
-   Tmp.Pre_Selected_Acquirer_Number := 34;
-   Tmp.Processing_Status.Technology_Selection_Non_Fallback_Mode := True;
-   Tmp.Processing_Status.Initial_ODA := True;
-   Tmp.Processing_Status.Issuer_Authentication := True;
-   Tmp.Amount_Authorised_Numeric := Tmp.Transaction_Amount;
-   Tmp.Amount_Authorised_Binary := Binary_Amount (Tmp.Amount_Authorised_Numeric);
+   T.Transaction_Amount            := 100;
+   T.Acquirer_Pre_Selected         := True;
+   T.Pre_Selected_Acquirer_Number  := 34;
+   T.Amount_Authorised_Numeric     := T.Transaction_Amount;
+   T.Amount_Authorised_Binary      := Binary_Amount (T.Amount_Authorised_Numeric);
+   T.Processing_Status             := (@ with delta
+      Technology_Selection_Non_Fallback_Mode => True,
+      Initial_ODA                            => True,
+      Issuer_Authentication                  => True
+   );
 
-   Put_TTD (Tmp);
+   Put_TTD (T);
 end;
