@@ -1,5 +1,21 @@
 package body Nexoid.Alt is
 
+   type Currency_Numeric is new Currency;
+   for Currency_Numeric use (
+      CZK => 203,
+      DKK => 208,
+      HUF => 348,
+      ISK => 352,
+      NOK => 578,
+      SEK => 752,
+      CHF => 756,
+      GBP => 826,
+      RON => 946,
+      BGN => 975,
+      EUR => 978,
+      PLN => 985
+   );
+
    type Kernel_Id_Enum_Packed is new Kernel_Id_Enum;
    for Kernel_Id_Enum_Packed use (
       Default  => 16#00#,
@@ -72,11 +88,18 @@ package body Nexoid.Alt is
       return Kernel_Id_Record (T.Rec);
    end;
 
-   function Convert_A (E : Kernel_Id_Enum) return Kernel_Id_Bytes is
+   function Convert (E : Kernel_Id_Enum) return Kernel_Id_Bytes is
       T : constant Kernel_Id_Union := (
          Variant => Enum, Enum => Kernel_Id_Enum_Packed (E));
    begin
       return T.Arr;
+   end;
+
+   function Convert (R : Kernel_Id_Record) return Kernel_Id_Enum is
+      T : constant Kernel_Id_Union := (
+         Variant => Rec, Rec => Kernel_Id_Record_Packed (R));
+   begin
+      return Kernel_Id_Enum (T.Enum);
    end;
 
 end;

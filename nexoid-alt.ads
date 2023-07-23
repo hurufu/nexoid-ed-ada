@@ -5,10 +5,16 @@ package Nexoid.Alt is
    use Nexoid.Common;
 
    type Currency is (
+      CZK,
+      DKK,
       HUF,
+      ISK,
       NOK,
+      SEK,
       CHF,
       GBP,
+      RON,
+      BGN,
       EUR,
       PLN
    );
@@ -52,31 +58,27 @@ package Nexoid.Alt is
    type Short_Kernel_Id_Type is range 0 .. 63;
 
    type Extended_Kernel_Id_Bytes is array (1 .. 2) of Byte;
-   type Extended_Kernel_Id_Type (Domestic, Proprietary : Boolean) is
-      record
-         case Domestic is
-            when True =>
-               case Proprietary is
-                  when True =>
-                     Bytes         : Extended_Kernel_Id_Bytes;
-                  when False =>
-                     Currency_Code : Currency;
-               end case;
-            when False =>
-               null;
-         end case;
-      end record;
 
    type Kernel_Id_Record_Variant is (Short, Extended);
    type Kernel_Id_Record (Variant               : Kernel_Id_Record_Variant;
                           Domestic, Proprietary : Boolean) is
       record
-         Short_Kernel_Id       : Short_Kernel_Id_Type;
+         Short_Kernel_Id : Short_Kernel_Id_Type;
          case Variant is
             when Short =>
                null;
             when Extended =>
-               Extended : Extended_Kernel_Id_Type (Domestic, Proprietary);
+               case Domestic is
+                  when True =>
+                     case Proprietary is
+                        when True =>
+                           Bytes         : Extended_Kernel_Id_Bytes;
+                        when False =>
+                           Currency_Code : Currency;
+                     end case;
+                  when False =>
+                     null;
+               end case;
          end case;
       end record;
 
@@ -84,6 +86,7 @@ package Nexoid.Alt is
    type Kernel_Id_Bytes is array (Kernel_Id_Length range <>) of Byte;
 
    function Convert (E : Kernel_Id_Enum) return Kernel_Id_Record;
-   function Convert_A (E : Kernel_Id_Enum) return Kernel_Id_Bytes;
+   function Convert (E : Kernel_Id_Enum) return Kernel_Id_Bytes;
+   function Convert (R : Kernel_Id_Record) return Kernel_Id_Enum;
 
 end;
