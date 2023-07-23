@@ -89,4 +89,102 @@ package Nexoid.Alt is
    function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record;
    function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Enum;
 
+   type Procedure_Result is (Ok, Nok);
+
+   type Outcome_Type is (
+      None,
+      Approved,
+      Declined,
+      Online_Request,
+      Try_Another_Interface,
+      End_Application,
+      Select_Next,
+      Try_Again
+   );
+
+   type Nok_Reason_Type is (None, Cancelled, Card_blocked, Card_Missing,
+      Chip_Error, Data_Error, Empty_list, Conditions_of_use_not_satisfied,
+      Missing_data, No_card_inserted, No_profile, Not_Accepted, Timeout,
+      Aborted, Fallback_Prohibited, Configuration_Error, CAM_Failed,
+      Kernel_Error, Technical_Error, Amount_Error, Delivery_Error,
+      Data_Entry_Error, Original_Transaction_Not_Found, No_permission,
+      Test_Card_Not_Allowed, Not_Implemented, Technology_not_supported);
+
+   type Processing_Status_Type is
+      record
+         Technology_Selection_Non_Fallback_Mode,
+         Building_Candidate_List_Using_PSE,
+         Building_Candidate_List_Using_List_od_AID,
+         Final_App_Selection_for_EMV,
+         App_Profile_Selection_for_EMV,
+         App_Initialisation_And_ODA_Method_Determined_for_EMV,
+         App_Initialisation_From_First_Decode_AFL_Entry_for_EMV,
+         Initial_ODA,
+         Cardholder_Verification,
+         Processing_Restrictions,
+         Terminal_Risk_Management,
+         Terminal_Action_Analysis,
+         First_Generate_AC,
+         Online_Request_Outcome,
+         Terminal_Action_Analysis_Unable_to_Go_Online,
+         Issuer_Authentication,
+         Issuer_Script_Processing_Before_2nd_Generate_AC,
+         Second_Generate_AC,
+         Issuer_Script_Processing_After_2nd_Generate_AC,
+         Transaction_Completion_for_EMV_Chip,
+         Technology_Selection_Fallback_Mode,
+         Card_Product_Selection_for_Non_Chip,
+         App_Profile_Selection_for_Non_Chip,
+         Full_Mag_Stripe_Or_Manual_Entry,
+         CVM_for_Mag_Stripe,
+         Online_Request_Outcome_for_Mag_Stripe_Or_Manual_Entry,
+         Transaction_Completion_for_Non_Chip,
+         Transaction_Completion_for_Contactless
+         : Boolean;
+      end record;
+   for Processing_Status_Type'Size use 8 * 4;
+   for Processing_Status_Type use
+      record
+         Technology_Selection_Non_Fallback_Mode                 at 0 range 7 .. 7;
+         Building_Candidate_List_Using_PSE                      at 0 range 6 .. 6;
+         Building_Candidate_List_Using_List_od_AID              at 0 range 5 .. 5;
+         Final_App_Selection_for_EMV                            at 0 range 4 .. 4;
+         App_Profile_Selection_for_EMV                          at 0 range 3 .. 3;
+         App_Initialisation_And_ODA_Method_Determined_for_EMV   at 0 range 2 .. 2;
+         App_Initialisation_From_First_Decode_AFL_Entry_for_EMV at 0 range 1 .. 1;
+         Initial_ODA                                            at 0 range 0 .. 0;
+         Cardholder_Verification                                at 1 range 7 .. 7;
+         Processing_Restrictions                                at 1 range 6 .. 6;
+         Terminal_Risk_Management                               at 1 range 5 .. 5;
+         Terminal_Action_Analysis                               at 1 range 4 .. 4;
+         First_Generate_AC                                      at 1 range 3 .. 3;
+         Online_Request_Outcome                                 at 1 range 2 .. 2;
+         Terminal_Action_Analysis_Unable_to_Go_Online           at 1 range 1 .. 1;
+         Issuer_Authentication                                  at 1 range 0 .. 0;
+         Issuer_Script_Processing_Before_2nd_Generate_AC        at 2 range 7 .. 7;
+         Second_Generate_AC                                     at 2 range 6 .. 6;
+         Issuer_Script_Processing_After_2nd_Generate_AC         at 2 range 5 .. 5;
+         Transaction_Completion_for_EMV_Chip                    at 2 range 4 .. 4;
+         Technology_Selection_Fallback_Mode                     at 2 range 3 .. 3;
+         Card_Product_Selection_for_Non_Chip                    at 2 range 2 .. 2;
+         App_Profile_Selection_for_Non_Chip                     at 2 range 1 .. 1;
+         Full_Mag_Stripe_Or_Manual_Entry                        at 2 range 0 .. 0;
+         CVM_for_Mag_Stripe                                     at 3 range 7 .. 7;
+         Online_Request_Outcome_for_Mag_Stripe_Or_Manual_Entry  at 3 range 6 .. 6;
+         Transaction_Completion_for_Non_Chip                    at 3 range 5 .. 5;
+         Transaction_Completion_for_Contactless                 at 3 range 4 .. 4;
+      end record;
+
+   type Service_Settings_Type is
+      record
+         Automatic_App_Selection : Boolean;
+      end record;
+
+   Outcome : Outcome_Type := None;
+   Nok_Reason : Nok_Reason_Type := None;
+   Cardholder_Requested_Change_of_Application : Boolean := False;
+   DCC_Accepted_by_Cardholder : Boolean := False;
+   Processing_Status : Processing_Status_Type := (others => False);
+   Service_Settings : Service_Settings_Type := (others => False);
+
 end;
