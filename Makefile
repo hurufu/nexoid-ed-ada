@@ -12,7 +12,7 @@ index: tags
 
 obj/demo: main.gpr spark.adc demo.adb nexoid-types.ads nexoid.ads
 	gprbuild -P $< -s
-obj/functional: main.gpr spark.adc functional.adb nexoid-alt.ads nexoid.ads
+obj/functional: main.gpr spark.adc functional.adb nexoid-alt.ads nexoid.ads nexoid-alt.adb nexoid-common.ads
 	gprbuild -P $< -s
 obj/gnatprove/gnatprove.out: main.gpr spark.adc
 	gnatprove -P $< --mode=gold --level=4

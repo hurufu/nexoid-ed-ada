@@ -18,6 +18,20 @@ package Nexoid.Alt is
       EUR,
       PLN
    );
+   for Currency use (
+      CZK => 203,
+      DKK => 208,
+      HUF => 348,
+      ISK => 352,
+      NOK => 578,
+      SEK => 752,
+      CHF => 756,
+      GBP => 826,
+      RON => 946,
+      BGN => 975,
+      EUR => 978,
+      PLN => 985
+   );
 
    type Kernel_Id_Enum is (
       Default,  -- The kernel is associated with the corresponding ADF Name
@@ -53,40 +67,35 @@ package Nexoid.Alt is
    subtype Kernel_Id_Enum_Nexo is Kernel_Id_Enum
       with dynamic_predicate =>
             Kernel_Id_Enum_Nexo in C1 .. C7 | E | M | GiroCard | CPACE;
-   -- Kernel Id's specified by Nexo
+   -- Kernel Id's specified by Nexo, default value none (16#00#) is ommitted,
+   -- because it is never correct to use it.
 
-   type Short_Kernel_Id_Type is range 0 .. 63;
+   type Short_Kernel_Id_Type    is range 0 .. 2**6  - 1;
 
-   type Extended_Kernel_Id_Bytes is array (1 .. 2) of Byte;
+   type Kernel_Id_Length is range 1 .. 3; -- Larger sizes aren't supported
+   type Kernel_Id_Bytes is array (Kernel_Id_Length range <>) of Byte;
 
-   type Kernel_Id_Record_Variant is (Short, Extended);
-   type Kernel_Id_Record (Variant               : Kernel_Id_Record_Variant;
-                          Domestic, Proprietary : Boolean) is
+   type Kernel_Usage_Region is (Domestic, International);
+   type Kernel_Coding is (Proprietary, EMV);
+   type Kernel_Id_Record (Region : Kernel_Usage_Region;
+                          Coding : Kernel_Coding;
+                          Size   : Kernel_Id_Length) is
       record
          Short_Kernel_Id : Short_Kernel_Id_Type;
-         case Variant is
-            when Short =>
-               null;
-            when Extended =>
-               case Domestic is
-                  when True =>
-                     case Proprietary is
-                        when True =>
-                           Bytes         : Extended_Kernel_Id_Bytes;
-                        when False =>
-                           Currency_Code : Currency;
-                     end case;
-                  when False =>
-                     null;
+         case Region is
+            when Domestic =>
+               case Coding is
+                  when Proprietary =>
+                     Extended_Kernel_Id : Kernel_Id_Bytes (2 .. Size);
+                  when EMV =>
+                     Currency_Code : Currency;
                end case;
+            when International =>
+               null;
          end case;
       end record;
 
-   type Kernel_Id_Length is range 1 .. 8;
-   type Kernel_Id_Bytes is array (Kernel_Id_Length range <>) of Byte;
-
-   function Convert (E : Kernel_Id_Enum) return Kernel_Id_Record;
-   function Convert (E : Kernel_Id_Enum) return Kernel_Id_Bytes;
-   function Convert (R : Kernel_Id_Record) return Kernel_Id_Enum;
+   function Convert (C : Kernel_Id_Bytes)  return Kernel_Id_Record;
+   function Convert (C : Kernel_Id_Bytes)  return Kernel_Id_Enum;
 
 end;

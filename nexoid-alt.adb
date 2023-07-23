@@ -1,20 +1,6 @@
-package body Nexoid.Alt is
+with Ada.Unchecked_Conversion;
 
-   type Currency_Numeric is new Currency;
-   for Currency_Numeric use (
-      CZK => 203,
-      DKK => 208,
-      HUF => 348,
-      ISK => 352,
-      NOK => 578,
-      SEK => 752,
-      CHF => 756,
-      GBP => 826,
-      RON => 946,
-      BGN => 975,
-      EUR => 978,
-      PLN => 985
-   );
+package body Nexoid.Alt is
 
    type Kernel_Id_Enum_Packed is new Kernel_Id_Enum;
    for Kernel_Id_Enum_Packed use (
@@ -58,48 +44,36 @@ package body Nexoid.Alt is
 
       SB       => 16#424DC1# -- Reversed due to endianness
    );
+   for Kernel_Id_Enum_Packed'Size use Kernel_Id_Length'Last * 8;
 
-   type Kernel_Id_Record_Packed is new Kernel_Id_Record;
-   for Kernel_Id_Record_Packed use
-      record
-         Domestic        at 0 range 7 .. 7;
-         Proprietary     at 0 range 6 .. 6;
-         Short_Kernel_Id at 0 range 0 .. 5;
-      end record;
-
-   type Kernel_Id_Union_Variant is (Enum, Rec, Arr);
-   type Kernel_Id_Union (Variant : Kernel_Id_Union_Variant) is
-      record
-         case Variant is
-            when Enum =>
-               Enum : Kernel_Id_Enum_Packed;
-            when Rec =>
-               Rec : Kernel_Id_Record_Packed (Extended, True, True);
-            when Arr =>
-               Arr : Kernel_Id_Bytes (1 .. 3);
-         end case;
-      end record
-         with unchecked_union;
-
-   function Convert (E : Kernel_Id_Enum) return Kernel_Id_Record is
-      T : constant Kernel_Id_Union := (
-         Variant => Enum, Enum => Kernel_Id_Enum_Packed (E));
+   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Enum is
+      function Conv is new Ada.Unchecked_Conversion (Source => Kernel_Id_Bytes, Target => Kernel_Id_Enum_Packed);
    begin
-      return Kernel_Id_Record (T.Rec);
+      return Kernel_Id_Enum (Conv (C));
    end;
 
-   function Convert (E : Kernel_Id_Enum) return Kernel_Id_Bytes is
-      T : constant Kernel_Id_Union := (
-         Variant => Enum, Enum => Kernel_Id_Enum_Packed (E));
+   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record is
+      Region : constant Kernel_Usage_Region := (if (C (1) and 16#80#) > 0 then Domestic else International);
+      Coding : constant Kernel_Coding := (if (C (1) and 16#40#) > 0 then Proprietary else EMV);
+      Short  : constant Short_Kernel_Id_Type := Short_Kernel_Id_Type (C (1) and 16#3f#);
+      function Bytes_to_Currency (B : Kernel_Id_Bytes) return Currency is
+      begin
+         -- Currency conversion isn't implemented because exact coding isn't
+         -- specified (I assume its BCD) and this format is hardly ever used.
+         return PLN;
+      end;
    begin
-      return T.Arr;
-   end;
-
-   function Convert (R : Kernel_Id_Record) return Kernel_Id_Enum is
-      T : constant Kernel_Id_Union := (
-         Variant => Rec, Rec => Kernel_Id_Record_Packed (R));
-   begin
-      return Kernel_Id_Enum (T.Enum);
+      case Region is
+         when Domestic =>
+            case Coding is
+               when Proprietary =>
+                  return Kernel_Id_Record'(Domestic, Proprietary, C'Length, Short, C (2 .. 3));
+               when EMV =>
+                  return Kernel_Id_Record'(Domestic, EMV, C'Length, Short, Bytes_to_Currency (C (2 .. 3)));
+            end case;
+         when International =>
+            return Kernel_Id_Record'(International, Coding, C'Length, Short);
+      end case;
    end;
 
 end;
