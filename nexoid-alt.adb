@@ -2,6 +2,23 @@ with Ada.Unchecked_Conversion;
 
 package body Nexoid.Alt is
 
+   type Currency_Binary is new Currency;
+   for Currency_Binary use (
+      CZK => 203,
+      DKK => 208,
+      HUF => 348,
+      ISK => 352,
+      NOK => 578,
+      SEK => 752,
+      CHF => 756,
+      GBP => 826,
+      RON => 946,
+      BGN => 975,
+      EUR => 978,
+      PLN => 985
+   );
+   -- TODO: Define BCD format for Currency codes
+
    type Kernel_Id_Enum_Packed is new Kernel_Id_Enum;
    for Kernel_Id_Enum_Packed use (
       Default  => 16#00#,
@@ -42,7 +59,7 @@ package body Nexoid.Alt is
       -- 16#f0# .. 16#ff# Reserved for domestic application kernels
       DOM      => 16#f0#,
 
-      SB       => 16#424DC1# -- Reversed due to endianness
+      SB       => 16#424DC1# -- WARNING: Bytes reversed due to endianness
    );
    for Kernel_Id_Enum_Packed'Size use Kernel_Id_Length'Last * 8;
 
@@ -53,15 +70,17 @@ package body Nexoid.Alt is
    end;
 
    function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record is
-      Region : constant Kernel_Usage_Region := (if (C (1) and 16#80#) > 0 then Domestic else International);
-      Coding : constant Kernel_Coding := (if (C (1) and 16#40#) > 0 then Proprietary else EMV);
+      Region : constant Kernel_Usage_Region  := (if (C (1) and 16#80#) > 0 then Domestic else International);
+      Coding : constant Kernel_Coding        := (if (C (1) and 16#40#) > 0 then Proprietary else EMV);
       Short  : constant Short_Kernel_Id_Type := Short_Kernel_Id_Type (C (1) and 16#3f#);
+
       function Bytes_to_Currency (B : Kernel_Id_Bytes) return Currency is
       begin
-         -- Currency conversion isn't implemented because exact coding isn't
-         -- specified (I assume its BCD) and this format is hardly ever used.
+         -- TODO: Currency conversion isn't implemented, because exact coding
+         -- isn't specified (BCD?) and this format is hardly ever used if at all.
          return PLN;
       end;
+
    begin
       case Region is
          when Domestic =>
