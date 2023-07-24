@@ -4,7 +4,7 @@ project Main is
    for Languages use ("Ada");
    for Source_Dirs use (".");
    for Object_Dir use "obj";
-   for Main use ("functional.adb", "demo.adb", "ed.adb");
+   for Main use ("demo.adb", "ed.adb");
 
    package Builder is
       for Global_Configuration_Pragmas use "spark.adc";
