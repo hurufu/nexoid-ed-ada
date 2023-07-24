@@ -70,28 +70,27 @@ package body Nexoid.Alt is
    end;
 
    function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record is
-      Region : constant Kernel_Usage_Region  := (if (C (1) and 16#80#) > 0 then Domestic else International);
-      Coding : constant Kernel_Coding        := (if (C (1) and 16#40#) > 0 then Proprietary else EMV);
-      Short  : constant Short_Kernel_Id_Type := Short_Kernel_Id_Type (C (1) and 16#3f#);
-
-      function Bytes_to_Currency (B : Kernel_Id_Bytes) return Currency is
-      begin
-         -- TODO: Currency conversion isn't implemented, because exact coding
-         -- isn't specified (BCD?) and this format is hardly ever used if at all.
-         return PLN;
-      end;
-
+      Region : constant Kernel_Usage_Region  := (if (C (C'First) and 16#80#) > 0 then Domestic else International);
+      Coding : constant Kernel_Coding        := (if (C (C'First) and 16#40#) > 0 then Proprietary else EMV);
+      Short  : constant Short_Kernel_Id_Type := Short_Kernel_Id_Type (C (C'First) and 16#3f#);
    begin
       case Region is
          when Domestic =>
             case Coding is
                when Proprietary =>
-                  return Kernel_Id_Record'(Domestic, Proprietary, C'Length, Short, C (2 .. 3));
+                  return (Domestic, Proprietary, 3, Short, C (2 .. 3));
                when EMV =>
-                  return Kernel_Id_Record'(Domestic, EMV, C'Length, Short, Bytes_to_Currency (C (2 .. 3)));
+                  -- TODO: Currency conversion isn't implemented, because exact coding
+                  -- isn't specified (BCD?) and this format is hardly ever used if at all.
+                  return (Domestic, EMV, 3, Short, PLN);
             end case;
          when International =>
-            return Kernel_Id_Record'(International, Coding, C'Length, Short);
+            case Coding is
+               when Proprietary =>
+                  return (International, Proprietary, 1, Short);
+               when EMV =>
+                  return (International, EMV, 1, Short);
+            end case;
       end case;
    end;
 

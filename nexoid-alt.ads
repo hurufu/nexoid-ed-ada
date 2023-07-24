@@ -86,8 +86,12 @@ package Nexoid.Alt is
    -- Source: EMV Book B v2.11, requirement 3.3.2.5 C
    -- Source: Nexo FAST v3.3, note 163-10
 
-   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record;
-   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Enum;
+   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record
+      with
+         Pre => C'Length = 1 or C'Length = 3;
+   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Enum
+      with
+         Pre => C'Length = 1 or C'Length = 3;
 
    type Procedure_Result is (Ok, Nok);
 
