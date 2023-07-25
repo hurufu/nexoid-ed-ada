@@ -162,13 +162,13 @@ package Nexoid.Alt is
       Try_Again
    );
 
-   type Nok_Reason_Type is (None, Cancelled, Card_blocked, Card_Missing,
-      Chip_Error, Data_Error, Empty_list, Conditions_of_use_not_satisfied,
-      Missing_data, No_card_inserted, No_profile, Not_Accepted, Timeout,
+   type Nok_Reason_Type is (None, Cancelled, Card_Blocked, Card_Missing,
+      Chip_Error, Data_Error, Empty_list, Conditions_of_Use_Not_Satisfied,
+      Missing_Data, No_Card_Inserted, No_Profile, Not_Accepted, Timeout,
       Aborted, Fallback_Prohibited, Configuration_Error, CAM_Failed,
       Kernel_Error, Technical_Error, Amount_Error, Delivery_Error,
-      Data_Entry_Error, Original_Transaction_Not_Found, No_permission,
-      Test_Card_Not_Allowed, Not_Implemented, Technology_not_supported);
+      Data_Entry_Error, Original_Transaction_Not_Found, No_Permission,
+      Test_Card_Not_Allowed, Not_Implemented, Technology_Not_Supported);
 
    type Processing_Status_Type is
       record
