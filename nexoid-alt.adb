@@ -1,5 +1,3 @@
-with Ada.Unchecked_Conversion;
-
 package body Nexoid.Alt is
 
    type Currency_Binary is new Currency;
@@ -62,12 +60,6 @@ package body Nexoid.Alt is
       SB       => 16#424DC1# -- WARNING: Bytes reversed due to endianness
    );
    for Kernel_Id_Enum_Packed'Size use Kernel_Id_Length'Last * 8;
-
-   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Enum is
-      function Conv is new Ada.Unchecked_Conversion (Source => Kernel_Id_Bytes, Target => Kernel_Id_Enum_Packed);
-   begin
-      return Kernel_Id_Enum (Conv (C));
-   end;
 
    function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record is
       Region : constant Kernel_Usage_Region  := (if (C (C'First) and 16#80#) > 0 then Domestic else International);

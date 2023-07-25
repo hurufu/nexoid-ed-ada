@@ -88,10 +88,13 @@ package Nexoid.Alt is
 
    function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Record
       with
-         Pre => C'Length = 1 or C'Length = 3;
-   function Convert (C : Kernel_Id_Bytes) return Kernel_Id_Enum
-      with
-         Pre => C'Length = 1 or C'Length = 3;
+         Pre => C'Length = 1 or else C'Length = 3;
+   function Convert (B : Kernel_Id_Enum) return Kernel_Id_Bytes is
+      (case B is
+         when Default .. DOM => (1 => Byte (Kernel_Id_Enum'Enum_Rep (B))),
+         when SB => (16#c1#, 16#4d#, 16#42#));
+
+
 
    type Procedure_Result is (Ok, Nok);
 
@@ -190,5 +193,6 @@ package Nexoid.Alt is
    DCC_Accepted_by_Cardholder : Boolean := False;
    Processing_Status : Processing_Status_Type := (others => False);
    Service_Settings : Service_Settings_Type := (others => False);
+   Result : Procedure_Result;
 
 end;

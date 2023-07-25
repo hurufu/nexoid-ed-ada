@@ -9,8 +9,10 @@ begin
    DCC_Accepted_by_Cardholder                 := False;
    Processing_Status                          := (others => False);
    Service_Settings                           := (others => False);
+   Result := Nok;
 
-   if Final_Selection_for_EMV_Chip = Ok then
+   Final_Selection_for_EMV_Chip;
+   if Result = Ok then
       Put_Line ("Ok");
    else
       Put_Line ("Nok");
