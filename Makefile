@@ -16,6 +16,6 @@ obj/%: main.gpr nexoid-fast.adb nexoid-fast.ads
 %.mk: main.gpr %.adb
 	echo "obj/$*: $$(gnatinspect -P main.gpr --command='depends $*.adb' | tr '\n' ' ')" >$@
 tags: $(wildcard *.ads *.adb)
-	ctags -f $@ -R ..
+	ctags -f $@ -R .
 %.ads %.adb: %.drn
 	drakon-gen -in $(shell realpath $<)
