@@ -1,5 +1,5 @@
-with Ada.Text_IO, Nexoid.FAST, Nexoid.Alt, Nexoid.Terminal_Transaction_Data, Nexoid.Terminal_Specific_Data;
-use Ada.Text_IO, Nexoid.FAST, Nexoid.Alt, Nexoid.Terminal_Transaction_Data, Nexoid.Terminal_Specific_Data;
+with Ada.Text_IO, Nexoid.FAST, Nexoid.Alt, Nexoid.Terminal_Transaction_Data;
+use Ada.Text_IO, Nexoid.FAST, Nexoid.Alt, Nexoid.Terminal_Transaction_Data;
 
 procedure Ed is
 begin
@@ -10,6 +10,7 @@ begin
    Processing_Status                          := (others => False);
    Service_Settings                           := (others => False);
    Result                                     := Ok;
+   EEA_Product_Identification                 := (others => 0);
 
    Final_Selection_for_EMV_Chip;
    if Result = Ok then
