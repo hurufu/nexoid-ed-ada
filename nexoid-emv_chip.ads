@@ -1,8 +1,8 @@
-with Nexoid.Alt;
+with Nexoid.Alt, Nexoid.Terminal_Transaction_Data;
 
 package Nexoid.EMV_Chip is
 
-   use Nexoid.Alt;
+   use Nexoid.Alt, Nexoid.Terminal_Transaction_Data;
 
    procedure L1_Reset_Chip
       with

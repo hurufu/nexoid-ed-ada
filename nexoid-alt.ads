@@ -1,6 +1,8 @@
 with Nexoid.Common;
 
-package Nexoid.Alt is
+package Nexoid.Alt
+   with pure
+is
 
    use Nexoid.Common;
 
@@ -286,21 +288,6 @@ package Nexoid.Alt is
 
    type EEA_Product_Identification_Type is array (Positive range 1 .. 5) of Byte;
 
-   -- TODO: Move globals somewhere ...
-   Candidate_List : Candidate_List_Type := (
-      (List_of_AID, (4,  True), "         Brand 1", "                ", 1, "     ", 0, (others => 0)),
-      (List_of_AID, (2, False), "         Brand 2", "                ", 1, "     ", 0, (others => 0)),
-      others => <>);
-   Outcome : Outcome_Type := None;
-   Nok_Reason : Nok_Reason_Type := None;
-   Cardholder_Requested_Change_of_Application : Boolean := False;
-   DCC_Accepted_by_Cardholder : Boolean := False;
-   Processing_Status : Processing_Status_Type := (others => False);
-   Service_Settings : Service_Settings_Type := (others => False);
-   Result : Procedure_Result;
-   EEA_Product_Identification : EEA_Product_Identification_Type;
-   EEA_Identified_Card : Boolean := False;
-
    -- Terminal configuration
    type EEA_Process_Settings_Type is
       record
@@ -325,18 +312,7 @@ package Nexoid.Alt is
          Skip_Standard_Process                   at 0 range 1 .. 1;
       end record;
 
-   package EEA_Process_Settings_Type_Utils is new Type_Utils (EEA_Process_Settings_Type);
-   EEA_Process_Settings : EEA_Process_Settings_Type_Utils.Optional := (True, (
-         Upfront_Button_On_Screen                => True,
-         Automatic_App_Selection                 => False,
-         Offer_Override                          => False,
-         Prevent_Override_When_Single            => False,
-         Force_Choice_of_Application             => False,
-         Force_Choice_of_Application_When_Single => False,
-         Skip_Standard_Process                   => False));
-
    type Application_Selection_Registered_Proprietary_Data is array (Positive range <>) of Byte;
-   ASRPD : Application_Selection_Registered_Proprietary_Data (2 .. 1);
 
    type EEA_Process_Type is (Exclusion, Priority_Setting);
    type EEA_Process_Table_Entry_Type is
@@ -358,6 +334,7 @@ package Nexoid.Alt is
 
    package AID_Type_Utils is new Type_Utils (AID);
    package Product_Type_Comparison_Value_Type_Utils is new Type_Utils (Product_Type_Comparison_Value_Type);
+   package EEA_Process_Settings_Type_Utils is new Type_Utils (EEA_Process_Settings_Type);
 
    type EEA_Process_Table_Entry (Process : EEA_Process_Type := Exclusion) is
       record
@@ -375,14 +352,5 @@ package Nexoid.Alt is
 
    type EEA_Process_Table_Index is range 1 .. 50;
    type EEA_Process_Table_Type is array (EEA_Process_Table_Index range <>) of EEA_Process_Table_Entry;
-   EEA_Process_Table : EEA_Process_Table_Type := (
-      (Process  => Exclusion,
-       Card_AID => (Exist => True, V => (others => 0)),
-       Product_Type_Comparison_Value => (Exist => False),
-       Product_Type_Mask             => (Exist => False)),
-      (Process  => Exclusion,
-       Card_AID => (Exist => True, V => (others => 0)),
-       Product_Type_Comparison_Value => (Exist => False),
-       Product_Type_Mask             => (Exist => False)));
 
 end;

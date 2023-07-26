@@ -1,5 +1,5 @@
-with Ada.Text_IO, Nexoid.FAST, Nexoid.Alt;
-use Ada.Text_IO, Nexoid.FAST, Nexoid.Alt;
+with Ada.Text_IO, Nexoid.FAST, Nexoid.Alt, Nexoid.Terminal_Transaction_Data, Nexoid.Terminal_Specific_Data;
+use Ada.Text_IO, Nexoid.FAST, Nexoid.Alt, Nexoid.Terminal_Transaction_Data, Nexoid.Terminal_Specific_Data;
 
 procedure Ed is
 begin
