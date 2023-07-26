@@ -360,16 +360,30 @@ package Nexoid.Alt is
    package AID_Type_Utils is new Type_Utils (AID);
    package Product_Type_Comparison_Value_Type_Utils is new Type_Utils (Product_Type_Comparison_Value_Type);
 
-   type EEA_Process_Table_Entry is
+   type EEA_Process_Table_Entry (Process : EEA_Process_Type := Exclusion) is
       record
-         Terminal_Priority_Indicator : Application_Priority_Indicator_Type_Utils.Optional;
-         Card_AID                    : AID_Type_Utils.Optional;
+         Card_AID                          : AID_Type_Utils.Optional;
          Product_Type_Comparison_Value,
-         Product_Type_Mask           : Product_Type_Comparison_Value_Type_Utils.Optional;
-      end record;
+         Product_Type_Mask                 : Product_Type_Comparison_Value_Type_Utils.Optional;
+         case Process is
+            when Priority_Setting =>
+               Terminal_Priority_Indicator : Application_Priority_Indicator_Type_Utils.Optional;
+            when Exclusion =>
+               null;
+         end case;
+      end record
+         with dynamic_predicate => not (Product_Type_Comparison_Value.Exist xor Product_Type_Mask.Exist);
 
    type EEA_Process_Table_Index is range 1 .. 50;
    type EEA_Process_Table_Type is array (EEA_Process_Table_Index range <>) of EEA_Process_Table_Entry;
-   EEA_Process_Table : EEA_Process_Table_Type (2 .. 1);
+   EEA_Process_Table : EEA_Process_Table_Type := (
+      (Process  => Exclusion,
+       Card_AID => (Exist => True, V => (others => 0)),
+       Product_Type_Comparison_Value => (Exist => False),
+       Product_Type_Mask             => (Exist => False)),
+      (Process  => Exclusion,
+       Card_AID => (Exist => True, V => (others => 0)),
+       Product_Type_Comparison_Value => (Exist => False),
+       Product_Type_Mask             => (Exist => False)));
 
 end;
