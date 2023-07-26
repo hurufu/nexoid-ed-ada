@@ -356,7 +356,6 @@ package Nexoid.Alt is
 
    type Product_Type_Comparison_Value_Type is array (Positive range 1 .. 5) of Byte;
 
-   package Application_Priority_Indicator_Type_Utils is new Type_Utils (Application_Priority_Indicator_Type);
    package AID_Type_Utils is new Type_Utils (AID);
    package Product_Type_Comparison_Value_Type_Utils is new Type_Utils (Product_Type_Comparison_Value_Type);
 
@@ -367,7 +366,7 @@ package Nexoid.Alt is
          Product_Type_Mask                 : Product_Type_Comparison_Value_Type_Utils.Optional;
          case Process is
             when Priority_Setting =>
-               Terminal_Priority_Indicator : Application_Priority_Indicator_Type_Utils.Optional;
+               Terminal_Priority_Indicator : Application_Priority_Indicator_Type;
             when Exclusion =>
                null;
          end case;
