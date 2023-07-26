@@ -245,7 +245,7 @@ package Nexoid.Alt is
    type Application_Priority is mod 16;
    -- TODO: I also remember that it is possible to somehow defined biased integers... I also recall some presentation
    -- that demonstrates something similar..
-   function "<" (L, R : Application_Priority) return Boolean is (Integer(R + 15) < Integer(L + 15));
+   overriding function "<" (L, R : Application_Priority) return Boolean is (Integer(R + 15) < Integer(L + 15));
    -- TODO: How to prove that this relation generates totally ordered set?
 
    type Application_Priority_Indicator_Type is
@@ -284,6 +284,8 @@ package Nexoid.Alt is
    type Candidate_List_Index is range 1 .. 100;
    type Candidate_List_Type is array (Candidate_List_Index) of Candidate_Application;
 
+   type EEA_Product_Identification_Type is array (Positive range 1 .. 5) of Byte;
+
    -- TODO: Move globals somewhere ...
    Candidate_List : Candidate_List_Type := (
       (List_of_AID, (4,  True), "         Brand 1", "                ", 1, "     ", 0, (others => 0)),
@@ -296,5 +298,78 @@ package Nexoid.Alt is
    Processing_Status : Processing_Status_Type := (others => False);
    Service_Settings : Service_Settings_Type := (others => False);
    Result : Procedure_Result;
+   EEA_Product_Identification : EEA_Product_Identification_Type;
+   EEA_Identified_Card : Boolean := False;
+
+   -- Terminal configuration
+   type EEA_Process_Settings_Type is
+      record
+         Upfront_Button_On_Screen,                -- Contact and Ctls
+         Automatic_App_Selection,                 -- Contact
+         Offer_Override,                          -- Contact
+         Prevent_Override_When_Single,            -- Contact
+         Force_Choice_of_Application,             -- Ctls
+         Force_Choice_of_Application_When_Single, -- Ctls
+         Skip_Standard_Process
+         : Boolean := False;
+      end record;
+   for EEA_Process_Settings_Type'Size use 2 * 8;
+   for EEA_Process_Settings_Type use
+      record
+         Upfront_Button_On_Screen                at 0 range 7 .. 7;
+         Automatic_App_Selection                 at 0 range 6 .. 6;
+         Offer_Override                          at 0 range 5 .. 5;
+         Prevent_Override_When_Single            at 0 range 4 .. 4;
+         Force_Choice_of_Application             at 0 range 3 .. 3;
+         Force_Choice_of_Application_When_Single at 0 range 2 .. 2;
+         Skip_Standard_Process                   at 0 range 1 .. 1;
+      end record;
+
+   package EEA_Process_Settings_Type_Utils is new Type_Utils (EEA_Process_Settings_Type);
+   EEA_Process_Settings : EEA_Process_Settings_Type_Utils.Optional := (True, (
+         Upfront_Button_On_Screen                => True,
+         Automatic_App_Selection                 => False,
+         Offer_Override                          => False,
+         Prevent_Override_When_Single            => False,
+         Force_Choice_of_Application             => False,
+         Force_Choice_of_Application_When_Single => False,
+         Skip_Standard_Process                   => False));
+
+   type Application_Selection_Registered_Proprietary_Data is array (Positive range <>) of Byte;
+   ASRPD : Application_Selection_Registered_Proprietary_Data (2 .. 1);
+
+   type EEA_Process_Type is (Exclusion, Priority_Setting);
+   type EEA_Process_Table_Entry_Type is
+      record
+         Process               : EEA_Process_Type := Exclusion;
+         For_Specific_AID,
+         For_Product_Type      : Boolean          := False;
+      end record;
+   for EEA_Process_Table_Entry_Type'Size use 8;
+   for EEA_Process_Table_Entry_Type use
+      record
+         For_Specific_AID at 0 range 0 .. 0;
+         For_Product_Type at 0 range 1 .. 1;
+         Process          at 0 range 4 .. 4;
+      end record;
+   -- This type isn't used, because it's too complex
+
+   type Product_Type_Comparison_Value_Type is array (Positive range 1 .. 5) of Byte;
+
+   package Application_Priority_Indicator_Type_Utils is new Type_Utils (Application_Priority_Indicator_Type);
+   package AID_Type_Utils is new Type_Utils (AID);
+   package Product_Type_Comparison_Value_Type_Utils is new Type_Utils (Product_Type_Comparison_Value_Type);
+
+   type EEA_Process_Table_Entry is
+      record
+         Terminal_Priority_Indicator : Application_Priority_Indicator_Type_Utils.Optional;
+         Card_AID                    : AID_Type_Utils.Optional;
+         Product_Type_Comparison_Value,
+         Product_Type_Mask           : Product_Type_Comparison_Value_Type_Utils.Optional;
+      end record;
+
+   type EEA_Process_Table_Index is range 1 .. 50;
+   type EEA_Process_Table_Type is array (EEA_Process_Table_Index range <>) of EEA_Process_Table_Entry;
+   EEA_Process_Table : EEA_Process_Table_Type (2 .. 1);
 
 end;
