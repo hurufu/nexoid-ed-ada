@@ -240,6 +240,55 @@ package Nexoid.Alt is
          Automatic_App_Selection : Boolean;
       end record;
 
+   type Issuer_Code_Table_Index_Type is range 1 .. 10;
+
+   type Application_Priority is mod 16;
+   -- TODO: I also remember that it is possible to somehow defined biased integers... I also recall some presentation
+   -- that demonstrates something similar..
+   function "<" (L, R : Application_Priority) return Boolean is (Integer(R + 15) < Integer(L + 15));
+   -- TODO: How to prove that this relation generates totally ordered set?
+
+   type Application_Priority_Indicator_Type is
+      record
+         Priority                         : Application_Priority := 0;
+         Cardholder_Confirmation_Required : Boolean              := False;
+      end record;
+   function "<" (L, R : Application_Priority_Indicator_Type) return Boolean is (L.Priority < R.Priority);
+
+   type AID is array (Positive range 1 .. 6) of Byte;
+   type Application_Label_Type is new String (1 .. 16);
+
+   type Extended_AID_Type is array (Positive range 1 .. 16) of Byte;
+   type Selection_Type is (List_of_AID, PSE_Selection);
+   type Candidate_Application (Selection : Selection_Type := PSE_Selection) is
+      record
+         Application_Priority_Indicator : Application_Priority_Indicator_Type;
+         Application_Label              : Application_Label_Type              := "                ";
+         Application_Preferred_Name     : Application_Label_Type              := "                ";
+         Issuer_Code_Table_Index        : Issuer_Code_Table_Index_Type        := 1;
+         EEA_Product_Identification     : String (1 .. 5)                     := "     ";
+         Terminal_Priority_Indicator    : Byte                                := 0;
+         case Selection is
+            when List_of_AID =>
+               DF_Name      : AID                      := (others => 0);
+            when PSE_Selection =>
+               ADF_Name     : AID                      := (others => 0);
+               Kernel_Id    : Kernel_Id_Bytes (1 .. 1) := (1 => 16#01#);
+               Terminal_AID : AID                      := (others => 0);
+               Extended_AID : Extended_AID_Type        := (others => 0);
+         end case;
+      end record;
+   function "<" (L, R : Candidate_Application) return Boolean is (
+      L.Application_Priority_Indicator < R.Application_Priority_Indicator);
+
+   type Candidate_List_Index is range 1 .. 100;
+   type Candidate_List_Type is array (Candidate_List_Index) of Candidate_Application;
+
+   -- TODO: Move globals somewhere ...
+   Candidate_List : Candidate_List_Type := (
+      (List_of_AID, (4,  True), "         Brand 1", "                ", 1, "     ", 0, (others => 0)),
+      (List_of_AID, (2, False), "         Brand 2", "                ", 1, "     ", 0, (others => 0)),
+      others => <>);
    Outcome : Outcome_Type := None;
    Nok_Reason : Nok_Reason_Type := None;
    Cardholder_Requested_Change_of_Application : Boolean := False;
