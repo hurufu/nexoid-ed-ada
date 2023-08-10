@@ -3,6 +3,8 @@ with Nexoid.Alt;
 package Nexoid.Terminal_Transaction_Data is
    use Nexoid.Alt;
 
+   package ASRPD renames Application_Selection_Registered_Proprietary_Data;
+
    Kernel_Id : Kernel_Id_Enum_Nexo;
    -- DF810C
    -- Contains a value that uniquely identifies each Kernel. There is one
@@ -50,6 +52,7 @@ package Nexoid.Terminal_Transaction_Data is
        Product_Type_Comparison_Value => (Exist => False),
        Product_Type_Mask             => (Exist => False)));
 
-   ASRPD : Application_Selection_Registered_Proprietary_Data (2 .. 1);
+   Card_Data_ASRPD : ASRPD.Table (2 .. 1);
+   -- TODO: Move to Card Data package
 
 end;

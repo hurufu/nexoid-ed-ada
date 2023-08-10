@@ -10,7 +10,7 @@ begin
    Processing_Status                          := (others => False);
    Service_Settings                           := (others => False);
    Result                                     := Ok;
-   EEA_Product_Identification                 := (others => 0);
+   EEA_Product_Identification                 := (others => ' ');
 
    Final_Selection_for_EMV_Chip;
    if Result = Ok then

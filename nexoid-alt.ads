@@ -247,7 +247,7 @@ is
    type Application_Priority is mod 16;
    -- TODO: I also remember that it is possible to somehow defined biased integers... I also recall some presentation
    -- that demonstrates something similar..
-   overriding function "<" (L, R : Application_Priority) return Boolean is (Integer(R + 15) < Integer(L + 15));
+   overriding function "<" (L, R : Application_Priority) return Boolean is (Integer (R + 15) < Integer (L + 15));
    -- TODO: How to prove that this relation generates totally ordered set?
 
    type Application_Priority_Indicator_Type is
@@ -260,6 +260,23 @@ is
    type AID is array (Positive range 1 .. 6) of Byte;
    type Application_Label_Type is new String (1 .. 16);
 
+   package Application_Selection_Registered_Proprietary_Data is
+      type Identifier is new D16;
+      type Index is new D8;
+      type Proprietary_Content is array (Index) of Byte;
+      type Element is
+         record
+            Id     : Identifier;
+            Length : Index;
+            Data   : Proprietary_Content;
+         end record;
+      -- TODO: Gurarantee that no data is accessed beyond Length
+
+      type Table_Index is range 1 .. 10; -- Arbitrary range
+      type Table is array (Table_Index range <>) of Element;
+   end;
+
+   type EEA_Product_Identification_Type is new String (1 .. 5);
    type Extended_AID_Type is array (Positive range 1 .. 16) of Byte;
    type Selection_Type is (List_of_AID, PSE_Selection);
    type Candidate_Application (Selection : Selection_Type := PSE_Selection) is
@@ -268,7 +285,7 @@ is
          Application_Label              : Application_Label_Type              := "                ";
          Application_Preferred_Name     : Application_Label_Type              := "                ";
          Issuer_Code_Table_Index        : Issuer_Code_Table_Index_Type        := 1;
-         EEA_Product_Identification     : String (1 .. 5)                     := "     ";
+         EEA_Product_Identification     : EEA_Product_Identification_Type     := "     ";
          Terminal_Priority_Indicator    : Byte                                := 0;
          case Selection is
             when List_of_AID =>
@@ -285,8 +302,6 @@ is
 
    type Candidate_List_Index is range 1 .. 100;
    type Candidate_List_Type is array (Candidate_List_Index) of Candidate_Application;
-
-   type EEA_Product_Identification_Type is array (Positive range 1 .. 5) of Byte;
 
    -- Terminal configuration
    type EEA_Process_Settings_Type is
@@ -311,8 +326,6 @@ is
          Force_Choice_of_Application_When_Single at 0 range 2 .. 2;
          Skip_Standard_Process                   at 0 range 1 .. 1;
       end record;
-
-   type Application_Selection_Registered_Proprietary_Data is array (Positive range <>) of Byte;
 
    type EEA_Process_Type is (Exclusion, Priority_Setting);
    type EEA_Process_Table_Entry_Type is
