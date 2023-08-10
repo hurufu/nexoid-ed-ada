@@ -1,9 +1,9 @@
 .PHONY: prove index clean run
 
-run: run-ed
+run: run-test
 run-%: obj/%
 	./$<
-prove: prove-ed
+prove: prove-test
 prove-%: main.gpr spark.adc
 	gnatprove -P $< --mode=gold --level=4 $*
 clean: R := obj tags nexoid-fast.adb nexoid-fast.ads

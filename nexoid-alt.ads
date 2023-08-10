@@ -260,22 +260,6 @@ is
    type AID is array (Positive range 1 .. 6) of Byte;
    type Application_Label_Type is new String (1 .. 16);
 
-   package Application_Selection_Registered_Proprietary_Data is
-      type Identifier is new D16;
-      type Index is new D8;
-      type Proprietary_Content is array (Index) of Byte;
-      type Element is
-         record
-            Id     : Identifier;
-            Length : Index;
-            Data   : Proprietary_Content;
-         end record;
-      -- TODO: Gurarantee that no data is accessed beyond Length
-
-      type Table_Index is range 1 .. 10; -- Arbitrary range
-      type Table is array (Table_Index range <>) of Element;
-   end;
-
    type EEA_Product_Identification_Type is new String (1 .. 5);
    type Extended_AID_Type is array (Positive range 1 .. 16) of Byte;
    type Selection_Type is (List_of_AID, PSE_Selection);
